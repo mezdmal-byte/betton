@@ -1,0 +1,25 @@
+{
+  "pinned": "b33e9b70085685e3820b3310547abfd5c98d133a",
+  "viewport": "390×844, plus compact 320×600 and 200% zoom checks",
+  "fixtureOnly": true,
+  "cases": [
+    {
+      "variant": "original",
+      "emptyCardActionClearsQuery": false,
+      "emptyCardActionResetsFilters": false,
+      "requests": 22
+    },
+    {
+      "variant": "a-generic",
+      "emptyCardActionClearsQuery": false,
+      "emptyCardActionResetsFilters": false,
+      "requests": 22
+    },
+    {
+      "variant": "b-guided",
+      "emptyCardActionClearsQuery": true,
+      "emptyCardActionResetsFilters": true,
+      "requests": 64
+    }
+  ]
+}

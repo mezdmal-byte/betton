@@ -50,22 +50,16 @@ Legacy интерфейс обслуживается с:
 /
 ```
 
-### `feature/react-full-preview`
+### Новый интерфейс: Visual V1
 
-Текущая демонстрационная ветка нового интерфейса. Она открыта как Draft PR **#15** и не должна считаться слитой в `main`.
-
-В ней:
+Для разбора актуального мобильного интерфейса используйте `fix/phone-feedback-v2-20261103` (черновой [PR #37](https://github.com/mezdmal-byte/betton/pull/37)). Ветка аудита Dot основана на её коммите `b33e9b7`; это не ветка выпуска. См. [ноябрьский handoff](docs/design/VISUAL_V1_PHONE_FEEDBACK_20261103.md) и [короткий аудит](docs/DOT_PRODUCT_AUDIT_20261207.md).
 
 ```text
 /      -> legacy Mini App
-/v2/   -> новый React preview
+/v2/   -> новый React-интерфейс
 ```
 
-Если программисту нужно посмотреть **самое актуальное состояние продукта и UI**, начинать лучше с:
-
-```bash
-git switch feature/react-full-preview
-```
+`feature/react-full-preview` (черновой PR #15) — исторический сентябрьский preview, а не последний Visual V1.
 
 ## Архитектура простыми словами
 

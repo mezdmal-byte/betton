@@ -39,3 +39,23 @@
 
 /* A long feed stays compact even when the host reports a tall viewport. */
 .screen{--v1-feed-header-height:52px;--v1-feed-header-top:8px;--v1-nav-height:64px;--v1-nav-top:5px;--v1-nav-bottom:6px}
+
+/* Keep recovery inside the existing Feed surface and its neutral palette. */
+.emptyState{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;gap:12px;padding:18px 16px;text-align:start}
+.emptyIcon{color:#516681;margin-top:1px}
+.emptyCopy{min-width:0;display:grid;gap:4px}
+.emptyCopy p{line-height:19px;color:#51617b;overflow-wrap:anywhere}
+.emptyAction{grid-column:2;justify-self:start;min-height:44px;max-width:100%;margin-top:2px;white-space:normal;text-align:start}
+.emptyCopy h2{text-wrap:balance}
+.emptyAnnouncement{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.emptyAction{--color-secondary-text:#a34000;--color-secondary-border:#a34000}
+.screen .emptyAction:focus-visible{outline-color:#a34000}
+.searchRecoveryField:focus-within{outline:2px solid #a34000;outline-offset:1px;border-radius:var(--radius-14)}
+
+.emptyFrame{container-type:inline-size;container-name:feed}
+@container feed (max-width:235px){
+  .emptyState{grid-template-columns:minmax(0,1fr);padding:14px 12px;gap:8px}
+  .emptyIcon{display:none}
+  .emptyAction{grid-column:1;padding:0 10px;overflow-wrap:anywhere}
+}

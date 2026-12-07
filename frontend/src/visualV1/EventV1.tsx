@@ -17,6 +17,7 @@ import publicIcon from '../assets/visual-v1/event/9732e.svg'
 import lightningIcon from '../assets/visual-v1/event/73ece.svg'
 import checkIcon from '../assets/visual-v1/event/4e28a.svg'
 import s from './EventV1.module.css'
+import { useVisualV1Favorites } from './favorites'
 
 export function EventLogo({ label, size = 32 }: { label: string; size?: number }) {
   const src = /team spirit/i.test(label) ? spiritLogo : /team liquid/i.test(label) ? liquidLogo : null
@@ -32,9 +33,8 @@ export function EventV1(props: MarketDetailScreenProps) {
   useEffect(() => { if (props.selectedSide) setSide(props.selectedSide) }, [props.selectedSide])
   const ticketDrag = usePanelDrag('y', -1, !actionsDisabled && onPlace ? () => onPlace(side) : undefined)
   const [discussion, setDiscussion] = useState(false)
-  const [favorite, setFavorite] = useState(() => { try { return JSON.parse(localStorage.getItem('betton.saved-events.v1') ?? '[]').includes(market.id) } catch { return false } })
-  useEffect(() => { try { setFavorite(JSON.parse(localStorage.getItem('betton.saved-events.v1') ?? '[]').includes(market.id)) } catch { setFavorite(false) } }, [market.id])
-  const toggleFavorite = () => { try { const ids: string[] = JSON.parse(localStorage.getItem('betton.saved-events.v1') ?? '[]'); localStorage.setItem('betton.saved-events.v1', JSON.stringify(favorite ? ids.filter(id => id !== market.id) : [...new Set([...ids, market.id])])); setFavorite(!favorite) } catch { /* Keep the current state when storage is unavailable. */ } }
+  const { favorites, toggleFavorite } = useVisualV1Favorites()
+  const favorite = favorites.includes(market.id)
   const side = onSelectSide ? props.selectedSide ?? 'a' : localSide
   const pane = props.pane ?? localPane
   const selected = side === 'a' ? market.outcomeA : market.outcomeB
@@ -47,7 +47,7 @@ export function EventV1(props: MarketDetailScreenProps) {
   const queue = [...bookA, ...bookB].reduce((sum, row) => sum + row.availableTon, 0)
   const title = viewState === 'loading' ? 'Загружаем событие…' : viewState === 'not-found' ? 'Событие не найдено' : viewState === 'forbidden' ? 'Недостаточно прав' : 'Не удалось загрузить событие'
   return <div className={s.screen} data-figma-frame="908:19752">
-    <header className={s.header}><button type="button" aria-label="Назад" onClick={onBack}><img src={backIcon} alt="" /></button><h1>Событие</h1>{shareAvailable ? <button type="button" aria-label="Поделиться событием" onClick={() => changePane('share')}><img src={shareIcon} alt="" /></button> : null}<button type="button" aria-label={favorite ? 'Убрать из сохранённых на этом устройстве' : 'Сохранить на этом устройстве'} title="Сохранённые события на этом устройстве" aria-pressed={favorite} onClick={toggleFavorite}><img src={starIcon} alt="" /></button></header>
+    <header className={s.header}><button type="button" aria-label="Назад" onClick={onBack}><img src={backIcon} alt="" /></button><h1>Событие</h1>{shareAvailable ? <button type="button" aria-label="Поделиться событием" onClick={() => changePane('share')}><img src={shareIcon} alt="" /></button> : null}<button type="button" aria-label={favorite ? 'Убрать из сохранённых на этом устройстве' : 'Сохранить на этом устройстве'} title="Сохранённые события на этом устройстве" aria-pressed={favorite} disabled={viewState !== 'ready'} onClick={() => toggleFavorite(market.id)}><img src={starIcon} alt="" /></button></header>
     {viewState !== 'ready' ? <main className={s.scroll}><section className={s.card} role="status"><h2>{title}</h2>{onRetry && viewState === 'error' ? <Button onClick={onRetry}>Повторить</Button> : null}</section></main> : <>
     <main className={s.scroll}>
       <section className={s.eventCard}><p className={s.meta}>{market.category}{props.demoHistory ? ' · Демо' : ''}</p><div className={s.description}><div><h2>{market.question}</h2>{showMatchSubtitle?<strong>{market.outcomeA.label} — {market.outcomeB.label}</strong>:null}</div>{/team spirit|team liquid/i.test(market.outcomeA.label + market.outcomeB.label) ? <div className={s.teams}><EventLogo label={market.outcomeA.label} size={38}/><span>VS</span><EventLogo label={market.outcomeB.label} size={38}/></div> : null}</div><div className={s.chips}><span><img src={publicIcon} alt=""/>{market.visibility === 'unlisted' ? 'По ссылке' : 'Публичное'}</span><span className={!props.eventStageLabel&&!props.tradeBlockedReason&&(market.status === 'open' || market.status === 'closing') ? s.activeChip : ''}>{props.eventStageLabel??props.tradeBlockedReason??status[market.status]}</span></div><p className={s.closing}><img src={clockIcon} alt=""/>{market.closeAtLabel ?? market.closeLabel}</p></section>

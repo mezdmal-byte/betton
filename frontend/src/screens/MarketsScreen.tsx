@@ -51,6 +51,7 @@ export type MarketsScreenProps = {
   onSortChange?: (id: string) => void
   onCategoryChange?: (id: string) => void
   onFiltersClick?: () => void
+  onResetFilters?: () => void
   onSelectOutcome?: (market: MarketFixture, side: OutcomeSide) => void
   onSelectMarket?: (market: MarketFixture) => void
   onCreatorClick?: (market: MarketFixture) => void

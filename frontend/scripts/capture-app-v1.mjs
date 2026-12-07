@@ -1,5 +1,5 @@
 import {createServer} from 'vite'
-import {chromium} from '@playwright/test'
+import {chromium,expect} from '@playwright/test'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import {execFileSync} from 'node:child_process'
@@ -8,10 +8,11 @@ const arg=name=>process.argv[process.argv.indexOf(name)+1]
 const root=path.resolve(process.argv.includes('--root')?arg('--root'): '..')
 const output=path.resolve(process.argv.includes('--output')?arg('--output'):'app-v1-qa')
 const baseline=process.argv.includes('--baseline')
+const favoritesOnly=process.argv.includes('--favorites-only')
 await fs.mkdir(output,{recursive:true})
 const server=await createServer({root:path.join(root,'frontend'),configFile:path.join(root,'frontend/vite.config.ts'),server:{host:'127.0.0.1',port:6189,strictPort:true},logLevel:'error'})
 await server.listen()
-const browser=await chromium.launch({headless:true})
+const browser=await chromium.launch({headless:true,...(process.env.BETTON_QA_CHROMIUM?{executablePath:process.env.BETTON_QA_CHROMIUM}:{})})
 const report={source:execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),actualApp:true,bridge:'synthetic Telegram host',data:'read-only deterministic API fixtures, no backend',baseline,screens:[],errors:[],requests:[]}
 let latestPage
 const fixtures=[
@@ -104,7 +105,49 @@ async function capture(page,name,kind){
  if(kind!=='navigation-proposal'&&audit.nav&&audit.scroll&&audit.scroll.bottom>audit.nav.y+1)report.errors.push(name+': scroll overlaps navigation')
  if(audit.navLabelOverflow.length)report.errors.push(name+': navigation label clipped: '+audit.navLabelOverflow.join(', '))
 }
+async function verifyFavorites(){
+ const {page,context}=await setup(390,844)
+ const market='Team Liquid — Team Spirit', legacyFeed='Реал Мадрид — Бавария', legacyDetail='NAVI — G2 Esports'
+ const named=(name)=>page.getByRole('button',{name,exact:true})
+ const card=(name)=>page.getByRole('article').filter({has:named(name)})
+ const favorites=async()=>{await named('Меню').click();await page.getByRole('dialog',{name:'Меню BetTON'}).getByRole('button',{name:'Избранное',exact:true}).click()}
+ await context.addInitScript(()=>{
+  if(sessionStorage.getItem('favorites.qa.seeded'))return
+  sessionStorage.setItem('favorites.qa.seeded','1')
+  localStorage.setItem('betton.favorites.v1','["2"]')
+  localStorage.setItem('betton.saved-events.v1','["3"]')
+ })
+ try{
+  await page.goto('http://127.0.0.1:6189/v2/')
+  await named('Пропустить').click()
+  await named(market).click()
+  await named('Сохранить на этом устройстве').click()
+  await expect(named('Убрать из сохранённых на этом устройстве')).toHaveAttribute('aria-pressed','true')
+  await named('Назад').click()
+  await favorites()
+  for(const name of [market,legacyFeed,legacyDetail])await expect(named(name)).toBeVisible()
+  await card(market).getByRole('button',{name:'Удалить из избранного'}).click()
+  await expect(named(market)).toHaveCount(0)
+  await card(legacyDetail).getByRole('button',{name:'Удалить из избранного'}).click()
+  await expect(named(legacyDetail)).toHaveCount(0)
+  await named('Показать все').click()
+  await named(market).click()
+  await expect(named('Сохранить на этом устройстве')).toHaveAttribute('aria-pressed','false')
+  await named('Назад').click()
+  await card(market).getByRole('button',{name:'В избранное'}).click()
+  await named(market).click()
+  await expect(named('Убрать из сохранённых на этом устройстве')).toHaveAttribute('aria-pressed','true')
+  await page.reload()
+  await favorites()
+  await expect(named(market)).toBeVisible()
+  await expect(named(legacyFeed)).toBeVisible()
+  await expect(named(legacyDetail)).toHaveCount(0)
+  report.favorites={passed:true,route:'/v2/',persistence:true,migration:true}
+ }finally{await context.close()}
+}
 try{
+ if(!baseline)await verifyFavorites()
+ if(!favoritesOnly){
  for(const width of [320,360,390,430])for(const height of [550,600,700,844]){
   const {page,context}=await setup(width,height)
   await page.goto('http://127.0.0.1:6189/v2/')
@@ -351,10 +394,11 @@ try{
   await capture(page,`navigation-${variant}-scrolled-390x${height}`,'navigation-proposal')
   await context.close()
  }
+ }
 } catch(error){report.errors.push(error.stack||String(error));if(latestPage&&!latestPage.isClosed())await latestPage.screenshot({path:path.join(output,'failure-last-page.png')}).catch(()=>{})}
 finally{
  await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2))
  await browser.close();await server.close()
 }
-console.log(JSON.stringify({source:report.source,screens:report.screens.length,errors:[...new Set(report.errors)]}))
+console.log(JSON.stringify({source:report.source,screens:report.screens.length,favorites:report.favorites,errors:[...new Set(report.errors)]}))
 if(report.errors.length&&!baseline)process.exitCode=1

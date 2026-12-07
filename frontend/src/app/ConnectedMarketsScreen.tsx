@@ -164,6 +164,9 @@ export function ConnectedMarketsScreen({
           ? 'empty'
           : 'ready'
 
+  const hasAppliedFilters = feedView.status !== 'open' || feedView.category !== 'all'
+    || (feedView.offers != null && feedView.offers !== 'any') || Boolean(feedView.closeBefore)
+
   return (
     <div className={overlayStyles.root}>
       <MarketsScreen
@@ -178,14 +181,11 @@ export function ConnectedMarketsScreen({
         onSortChange={(sort) => onFeedViewChange({ ...feedView, sort })}
         onCategoryChange={(category) => onFeedViewChange({ ...feedView, category })}
         filtersOpen={filtersOpen}
-        filtersActive={
-          feedView.status !== 'open' ||
-          feedView.category !== 'all' ||
-          feedView.sort !== 'new' ||
-          (feedView.offers != null && feedView.offers !== 'any') ||
-          Boolean(feedView.closeBefore)
-        }
+        filtersActive={hasAppliedFilters || feedView.sort !== 'new'}
         onFiltersClick={() => setFiltersOpen(true)}
+        onResetFilters={hasAppliedFilters ? () => onFeedViewChange({
+          ...feedView, status: 'open', category: 'all', offers: 'any', closeBefore: undefined,
+        }) : undefined}
         onSelectMarket={onSelectMarket}
         onCreatorClick={onCreatorClick}
         onSelectOutcome={(market, side) => {

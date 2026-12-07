@@ -89,6 +89,16 @@
       "computedHash": "ba5e5539b093e3a558cd20ce8704e2fda9c97ea09807194920595e475a9b0710",
       "license": "project",
       "normalization": "utf8-lf"
+    },
+    "vercel-web-interface-review": {
+      "source": "vercel-labs/web-interface-guidelines",
+      "sourceType": "github",
+      "sourceCommit": "434b7f91364665f2f733b310ec54809bf8f37937",
+      "skillPath": ".agents/skills/vercel-web-interface-review/SKILL.md",
+      "hashKind": "skill-entry-sha256",
+      "computedHash": "7aab001bb51e9b004b06873134650bc39aca8944ff58fd8a7d244a53bcff4c83",
+      "license": "MIT",
+      "normalization": "utf8-lf"
     }
   }
 }
